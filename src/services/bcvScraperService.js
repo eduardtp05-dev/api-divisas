@@ -11,9 +11,10 @@ const esValido = (n) => Number.isFinite(n) && n > 0;
 // El BCV no envía el certificado intermedio de Sectigo en su handshake (cadena incompleta),
 // por eso lo agregamos a mano para mantener la verificación TLS encendida.
 const intermedioSectigo = readFileSync(fileURLToPath(new URL('../certs/sectigo-r36.pem', import.meta.url)));
+const intermedioSectigoOV = readFileSync(fileURLToPath(new URL('../certs/sectigo-r36-ov.pem', import.meta.url)))
 
 const httpsAgent = new https.Agent({
-    ca: [...rootCertificates, intermedioSectigo]
+    ca: [...rootCertificates, intermedioSectigo, intermedioSectigoOV]
 });
 
 // El BCV usa punto para miles y coma para decimales (ej: "1.234,56")
