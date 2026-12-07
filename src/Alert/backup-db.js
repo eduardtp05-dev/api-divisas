@@ -49,6 +49,7 @@ async function hacerRespaldo() {
 
   } catch (err) {
     console.error('Error en el respaldo:', err.message);
+    console.error('Error detallado:', err.cause || err.message || err);
   } finally {
     // Limpieza segura del archivo temporal
     try {
