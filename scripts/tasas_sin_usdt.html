@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CambioExpress VZ - Tasas Oficiales BCV</title>
+
+  <!-- Fuente Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Librería para exportar a PNG en alta resolución -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    /* ==========================================
+       VARIABLES DE COLOR
+       ========================================== */
+    :root {
+      --bg-exterior: #07090d;
+      --bg-app: #0d1117;
+      --bg-card: #161b22;
+      --border-card: #242c38;
+      --amarillo-usd: #FFD700;
+      --azul-eur: #58A6FF;
+      --verde-bcv: #00ff88;
+      --blanco: #ffffff;
+      --gris-claro: #9ba3b0;
+      --gris-tenue: #6e7681;
+      --orange: #E86100;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-exterior);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 28px 16px;
+      color: var(--blanco);
+      gap: 20px;
+    }
+
+    /* ==========================================
+       TARJETA PRINCIPAL 4:5 (IDEAL PARA THREADS)
+       ========================================== */
+    .captura-app {
+      width: 420px;
+      min-height: 525px;
+      max-width: 100%;
+      background-color: var(--bg-app);
+      border-radius: 28px;
+      padding: 36px 28px 30px;
+      border: 1px solid #212833;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Barra superior tricolor */
+    .barra-superior {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--amarillo-usd), var(--azul-eur), var(--verde-bcv), var(--orange));
+    }
+
+    /* Edición directa en pantalla */
+    [contenteditable="true"] {
+      outline: none;
+      border-radius: 6px;
+      transition: background-color 0.2s ease;
+    }
+    [contenteditable="true"]:hover {
+      background-color: rgba(255, 255, 255, 0.06);
+      cursor: text;
+    }
+    [contenteditable="true"]:focus {
+      background-color: rgba(88, 166, 255, 0.14);
+    }
+
+    /* ==========================================
+       ENCABEZADO Y LOGO
+       ========================================== */
+    .cabecera {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .logo-wrap img {
+      width: 70px;
+      height: 70px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0px;
+    }
+
+    .subtitulo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--amarillo-usd);
+      border: 1px solid var(--amarillo-usd);
+      padding: 5px 15px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    /*.punto-vivo {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--verde-bcv);
+      box-shadow: 0 0 8px var(--verde-bcv);
+    }*/
+
+    .subtitulo {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: #000000;
+      text-transform: uppercase;
+    }
+
+    .titulo-app {
+      font-weight: 700;
+      color: var(--blanco);
+      letter-spacing: 0.04em;
+      text-align: center;
+      font-size: 24px;
+      margin-bottom: 20px;
+  
+      
+    }
+
+    
+
+    /* ==========================================
+       TARJETAS DE TASAS (USD Y EUR)
+       ========================================== */
+    .lista-tasas {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 24px 0;
+      margin-top: 10px;
+    }
+
+    .tarjeta-tasa {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 20px;
+      padding: 20px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tarjeta-usd {
+      border-color: rgba(255, 215, 0, 1);
+      box-shadow: 0 6px 24px rgba(255, 215, 0, 0.06);
+    }
+
+    .tarjeta-eur {
+      border-color: rgba(88, 166, 255, 1);
+      box-shadow: 0 6px 24px rgba(88, 166, 255, 0.06);
+    }
+
+    .divisa-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .divisa-etiqueta {
+      display: inline-block;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 10px;
+      width: fit-content;
+      letter-spacing: 0.6px;
+      color: #07090d;
+    }
+
+    .etiqueta-usd {
+      background-color: var(--amarillo-usd);
+    }
+
+    .etiqueta-eur {
+      background-color: var(--azul-eur);
+    }
+
+    .divisa-referencia {
+      font-size: 12px;
+      color: var(--gris-claro);
+      font-weight: 500;
+      padding-left: 2px;
+    }
+
+    .monto-bs {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      text-align: right;
+    }
+
+    .moneda-bs {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .bs-usd { color: var(--amarillo-usd); }
+    .bs-eur { color: var(--azul-eur); }
+
+    .valor-bs {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--blanco);
+      letter-spacing: 0.02em;
+    }
+
+    /* ==========================================
+       PIE DE TARJETA
+       ========================================== */
+    .pie-tarjeta {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .separador-punteado {
+      width: 100%;
+      border: none;
+      border-top: 2px dashed #2d3646;
+      margin-bottom: 18px;
+    }
+
+    .badge-actualizado {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      color: var(--gris-claro);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 999px;
+      text-align: center;
+    }
+
+    .nota-pie {
+      margin-top: 14px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--gris-tenue);
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    /* ==========================================
+       CONTROLES DE EXPORTACIÓN (NO SE EXPORTAN)
+       ========================================== */
+    .controles-exportar {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fila-botones {
+      display: flex;
+      gap: 10px;
+    }
+
+    .select-calidad {
+      background-color: var(--bg-card);
+      color: var(--blanco);
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .btn-descargar {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 14px;
+      background: var(--amarillo-usd);
+      color: #07090d;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn-descargar:hover {
+      transform: translateY(-1px);
+      opacity: 1;
+    }
+
+    .btn-descargar:disabled {
+    
+    }
+
+    .ayuda-edicion {
+      font-size: 12px;
+      color: var(--gris-tenue);
+      text-align: center;
+      font-weight: 500;
+    }
+
+    
+  </style>
+</head>
+<body>
+
+  <!-- TARJETA QUE SE EXPORTARÁ COMO IMAGEN PARA THREADS -->
+  <div class="captura-app" id="zona-captura">
+    <div class="barra-superior"></div>
+
+    <!-- CABECERA -->
+    <div class="cabecera">
+      <!-- LOGO CAMBIOEXPRESS VZ -->
+      <div class="logo-wrap">
+        <img src="./icon-512-wbg.png" alt="">
+      </div>
+
+
+      <h1 class="titulo-app" contenteditable="true">CambioExpress <span class="acento-vz">VZ</span></h1>
+
+      <div class="subtitulo-pill">
+        <span class="punto-vivo"></span>
+        <span class="subtitulo" contenteditable="true">TASAS OFICIALES BCV</span>
+      </div>
+
+      
+    </div>
+
+    <!-- LISTA DE TASAS (SOLO USD Y EUR BCV) -->
+    <div class="lista-tasas">
+
+      <!-- USD (#FFD700) -->
+      <div class="tarjeta-tasa tarjeta-usd">
+        <div class="divisa-info">
+          <span class="divisa-etiqueta etiqueta-usd" contenteditable="true">USD</span>
+          <span class="divisa-referencia" contenteditable="true">1 Dólar • BCV</span>
+        </div>
+        <div class="monto-bs">
+          <span class="moneda-bs bs-usd">Bs.</span>
+          <span class="valor-bs" contenteditable="true">936,96</span>
+        </div>
+      </div>
+
+      <!-- EUR (#58A6FF) -->
+      <div class="tarjeta-tasa tarjeta-eur">
+        <div class="divisa-info">
+          <span class="divisa-etiqueta etiqueta-eur" contenteditable="true">EUR</span>
+          <span class="divisa-referencia" contenteditable="true">1 Euro • BCV</span>
+        </div>
+        <div class="monto-bs">
+          <span class="moneda-bs bs-eur">Bs.</span>
+          <span class="valor-bs" contenteditable="true">985,40</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PIE -->
+    <div class="pie-tarjeta">
+      <hr class="separador-punteado" />
+
+      <div class="badge-actualizado" contenteditable="true">
+        Actualizado • 08 dic. 2026 • 10:50 a. m.
+      </div>
+
+      <div class="nota-pie" contenteditable="true">
+        Fuente oficial: Banco Central de Venezuela (BCV)<br>
+        Conversor de divisas informativo • CambioExpress VZ
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTÓN DE DESCARGA -->
+  <div class="controles-exportar">
+    <div class="fila-botones">
+      <select id="escala-exportacion" class="select-calidad" title="Resolución de imagen">
+        <option value="3">HD (3x)</option>
+        <option value="4" selected>Ultra HD (4x)</option>
+      </select>
+
+      <button class="btn-descargar" id="btn-exportar" onclick="descargarImagenHD()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Descargar PNG para Threads</span>
+      </button>
+    </div>
+    <p class="ayuda-edicion"></p>
+  </div>
+
+  <script>
+    async function descargarImagenHD() {
+      const boton = document.getElementById('btn-exportar');
+      const zona = document.getElementById('zona-captura');
+      const escala = parseInt(document.getElementById('escala-exportacion').value, 10) || 4;
+      const textoOriginal = boton.innerHTML;
+
+      try {
+        if (document.activeElement) {
+          document.activeElement.blur();
+        }
+
+        boton.disabled = true;
+        boton.innerHTML = '<span>Generando PNG...</span>';
+
+        await document.fonts.ready;
+
+        const canvas = await html2canvas(zona, {
+          scale: escala,
+          backgroundColor: null,
+          useCORS: true,
+          logging: false
+        });
+
+        const enlace = document.createElement('a');
+        const fechaHoy = new Date().toISOString().slice(0, 10);
+        enlace.download = `CambioExpressVZ-BCV-${fechaHoy}.png`;
+        enlace.href = canvas.toDataURL('image/png', 1.0);
+        enlace.click();
+      } catch (error) {
+        alert('Error al exportar la imagen. Asegúrate de tener conexión a internet para cargar la fuente y la librería.');
+        console.error(error);
+      } finally {
+        boton.disabled = false;
+        boton.innerHTML = textoOriginal;
+      }
+    }
+  </script>
+
+</body>
+</html>
