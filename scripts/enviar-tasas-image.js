@@ -21,7 +21,7 @@ function formatearBs(v) {
 function fechaVE() {
   const f = new Intl.DateTimeFormat('es-VE', { timeZone: 'America/Caracas', day: '2-digit', month: 'short', year: 'numeric' }).format(new Date());
   const h = new Intl.DateTimeFormat('es-VE', { timeZone: 'America/Caracas', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date());
-  return `${f} • ${h}`;
+  return `${f} • 07:00 a.m.`;
 }
 
 let browser;
